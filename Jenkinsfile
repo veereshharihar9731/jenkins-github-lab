@@ -13,6 +13,7 @@ pipeline {
                 echo "Job Name: ${env.JOB_NAME}"
                 echo "Build Number: ${env.BUILD_NUMBER}"
                 echo "Workspace: ${env.WORKSPACE}"
+                echo "Selected Environment: ${params.ENVIRONMENT}"
             }
         }
         stage('Checkout') {
