@@ -84,4 +84,22 @@ stage('Test') {
             }
         }
     }
+    
+post {
+    success {
+        echo 'Pipeline completed successfully'
+    }
+
+    failure {
+        echo 'Pipeline failed'
+    }
+
+    unstable {
+        echo 'Pipeline is unstable'
+    }
+
+    always {
+        echo 'Pipeline execution finished'
+    }
+}
 }
