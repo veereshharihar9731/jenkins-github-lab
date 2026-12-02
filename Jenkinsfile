@@ -40,6 +40,7 @@ booleanParam(
                 echo "Workspace: ${env.WORKSPACE}"
                 echo "Selected Environment: ${params.ENVIRONMENT}"
                 echo "Application Version: ${params.APP_VERSION}"
+                echo "Security Scan Enabled: ${params.RUN_SECURITY_SCAN}"
             }
         }
         stage('Checkout') {
