@@ -71,13 +71,13 @@ stage('Security Scan') {
                 '''
             }
         }
+
 stage('Test') {
     steps {
-        catchError(buildResult: 'UNSTABLE', stageResult: 'SUCCESS') {
-            sh 'echo Testing successful'
-        }
+        sh 'exit 1'
     }
 }
+
         stage('Report') {
             steps {
                 archiveArtifacts artifacts: 'reports/build-report.txt'
