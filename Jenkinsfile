@@ -1,6 +1,12 @@
 pipeline {
     agent any
-
+    parameters {
+    choice(
+        name: 'ENVIRONMENT',
+        choices: ['Development', 'Testing', 'Production'],
+        description: 'Select deployment environment'
+    )
+}
     stages {
         stage('Build Information') {
             steps {
