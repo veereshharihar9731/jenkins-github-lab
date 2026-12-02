@@ -8,6 +8,19 @@ pipeline {
     )
 }
     stages {
+    stage('Environment Decision') {
+    steps {
+        script {
+            if (params.ENVIRONMENT == 'Development') {
+                echo 'Executing Development actions'
+            } else if (params.ENVIRONMENT == 'Testing') {
+                echo 'Executing Testing actions'
+            } else {
+                echo 'Executing Production actions'
+            }
+        }
+    }
+}
         stage('Build Information') {
             steps {
                 echo "Job Name: ${env.JOB_NAME}"
