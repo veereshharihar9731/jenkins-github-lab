@@ -4,19 +4,34 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                echo 'GitHub source code checkout completed'
+                echo 'Source code downloaded from GitHub'
             }
         }
 
         stage('Build') {
             steps {
-                echo 'Build stage completed'
+                sh '''
+                    echo "Starting application build"
+                    test -f index.html
+                    mkdir -p reports
+                    echo "Application build successful" > reports/build-report.txt
+                '''
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Test stage completed'
+                sh '''
+                    echo "Testing application"
+                    grep -q "html" index.html
+                    echo "HTML file validation successful"
+                '''
+            }
+        }
+
+        stage('Report') {
+            steps {
+                archiveArtifacts artifacts: 'reports/build-report.txt'
             }
         }
     }
