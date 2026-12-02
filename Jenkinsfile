@@ -34,6 +34,7 @@ parameters {
                 echo "Build Number: ${env.BUILD_NUMBER}"
                 echo "Workspace: ${env.WORKSPACE}"
                 echo "Selected Environment: ${params.ENVIRONMENT}"
+                echo "Application Version: ${params.APP_VERSION}"
             }
         }
         stage('Checkout') {
