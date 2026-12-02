@@ -71,16 +71,10 @@ stage('Security Scan') {
                 '''
             }
         }
-
-        
 stage('Test') {
     steps {
-        script {
-            try {
-                sh 'exit 1'
-            } catch (err) {
-                echo 'Test failed, handling the error'
-            }
+        catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
+            sh 'exit 1'
         }
     }
 }
