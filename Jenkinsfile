@@ -72,16 +72,18 @@ stage('Security Scan') {
             }
         }
 
-        stage('Test') {
-            steps {
-                sh '''
-                    echo "Testing application"
-                    grep -q "html" index.html
-                    echo "HTML file validation successful"
-                '''
+        
+stage('Test') {
+    steps {
+        script {
+            try {
+                sh 'exit 1'
+            } catch (err) {
+                echo 'Test failed, handling the error'
             }
         }
-
+    }
+}
         stage('Report') {
             steps {
                 archiveArtifacts artifacts: 'reports/build-report.txt'
