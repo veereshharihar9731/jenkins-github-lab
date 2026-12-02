@@ -1,10 +1,17 @@
 pipeline {
     agent any
-    parameters {
+    
+parameters {
     choice(
         name: 'ENVIRONMENT',
         choices: ['Development', 'Testing', 'Production'],
         description: 'Select deployment environment'
+    )
+
+    string(
+        name: 'APP_VERSION',
+        defaultValue: '1.0',
+        description: 'Enter application version'
     )
 }
     stages {
