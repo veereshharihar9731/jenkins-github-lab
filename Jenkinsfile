@@ -7,7 +7,12 @@ parameters {
         choices: ['Development', 'Testing', 'Production'],
         description: 'Select deployment environment'
     )
-
+    
+booleanParam(
+    name: 'RUN_SECURITY_SCAN',
+    defaultValue: true,
+    description: 'Enable security scan'
+)
     string(
         name: 'APP_VERSION',
         defaultValue: '1.0',
