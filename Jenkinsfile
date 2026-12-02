@@ -43,6 +43,18 @@ booleanParam(
                 echo "Security Scan Enabled: ${params.RUN_SECURITY_SCAN}"
             }
         }
+        
+stage('Security Scan') {
+    steps {
+        script {
+            if (params.RUN_SECURITY_SCAN) {
+                echo 'Security scan is running'
+            } else {
+                echo 'Security scan is skipped'
+            }
+        }
+    }
+}
         stage('Checkout') {
             steps {
                 echo 'Source code downloaded from GitHub'
