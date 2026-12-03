@@ -1,104 +1,139 @@
+
 pipeline {
-    agent { label 'new-one' }
-    
-parameters {
-    choice(
-        name: 'ENVIRONMENT',
-        choices: ['Development', 'Testing', 'Production'],
-        description: 'Select deployment environment'
-    )
-    
-booleanParam(
-    name: 'RUN_SECURITY_SCAN',
-    defaultValue: true,
-    description: 'Enable security scan'
-)
-    string(
-        name: 'APP_VERSION',
-        defaultValue: '1.0',
-        description: 'Enter application version'
-    )
-}
+    agent none
+
+    parameters {
+        choice(
+            name: 'ENVIRONMENT',
+            choices: ['Development', 'Testing', 'Production'],
+            description: 'Select deployment environment'
+        )
+
+        booleanParam(
+            name: 'RUN_SECURITY_SCAN',
+            defaultValue: true,
+            description: 'Enable security scan'
+        )
+
+        string(
+            name: 'APP_VERSION',
+            defaultValue: '1.0',
+            description: 'Enter application version'
+        )
+    }
+
     stages {
-    stage('Environment Decision') {
-    steps {
-        script {
-            if (params.ENVIRONMENT == 'Development') {
-                echo 'Executing Development actions'
-            } else if (params.ENVIRONMENT == 'Testing') {
-                echo 'Executing Testing actions'
-            } else {
-                echo 'Executing Production actions'
+
+        stage('Environment Decision') {
+            agent { label 'Linux-Agent' }
+            steps {
+                script {
+                    if (params.ENVIRONMENT == 'Development') {
+                        echo 'Executing Development actions'
+                    } else if (params.ENVIRONMENT == 'Testing') {
+                        echo 'Executing Testing actions'
+                    } else {
+                        echo 'Executing Production actions'
+                    }
+                }
             }
         }
-    }
-}
+
         stage('Build Information') {
+            agent { label 'Linux-Agent' }
             steps {
                 echo "Job Name: ${env.JOB_NAME}"
                 echo "Build Number: ${env.BUILD_NUMBER}"
                 echo "Workspace: ${env.WORKSPACE}"
-                echo "Selected Environment: ${params.ENVIRONMENT}"
+                echo "Environment: ${params.ENVIRONMENT}"
                 echo "Application Version: ${params.APP_VERSION}"
-                echo "Security Scan Enabled: ${params.RUN_SECURITY_SCAN}"
+                echo "Security Scan: ${params.RUN_SECURITY_SCAN}"
             }
         }
-        
-stage('Security Scan') {
-    steps {
-        script {
-            if (params.RUN_SECURITY_SCAN) {
-                echo 'Security scan is running'
-            } else {
-                echo 'Security scan is skipped'
+
+        stage('Security Scan') {
+            agent { label 'Linux-Agent' }
+            steps {
+                script {
+                    if (params.RUN_SECURITY_SCAN) {
+                        echo 'Security scan is running'
+                    } else {
+                        echo 'Security scan is skipped'
+                    }
+                }
             }
         }
-    }
-}
+
         stage('Checkout') {
+            agent { label 'Linux-Agent' }
             steps {
                 echo 'Source code downloaded from GitHub'
             }
         }
 
-        stage('Build') {
-            steps {
-                sh '''
-                    echo "Starting application build"
-                    test -f index.html
-                    mkdir -p reports
-                    echo "Application build successful" > reports/build-report.txt
-                '''
+        stage('Parallel Execution') {
+            parallel {
+
+                stage('Build on Linux-Agent') {
+                    agent { label 'Linux-Agent' }
+                    steps {
+                        echo 'Building application on Linux-Agent'
+                        sh '''
+                            test -f index.html
+                            mkdir -p reports
+                            echo "Application build successful" > reports/build-report.txt
+                            sleep 10
+                        '''
+                        echo 'Build completed successfully'
+                    }
+                }
+
+                stage('Test on new-one') {
+                    agent { label 'new-one' }
+
+                    options {
+                        timeout(time: 1, unit: 'MINUTES')
+                    }
+
+                    steps {
+                        catchError(
+                            buildResult: 'UNSTABLE',
+                            stageResult: 'FAILURE'
+                        ) {
+                            echo 'Running tests on new-one'
+                            sh 'exit 1'
+                        }
+
+                        echo 'Pipeline continued after test failure'
+                    }
+                }
             }
         }
-        
-stage('Test') {
-    steps {
-        sh 'echo Testing successful'
-    }
-}
+
         stage('Report') {
+            agent { label 'Linux-Agent' }
             steps {
                 archiveArtifacts artifacts: 'reports/build-report.txt'
+                echo 'Build report archived successfully'
             }
         }
     }
-    
-post {
-    success {
-        echo 'Pipeline completed successfully'
-    }
 
-    failure {
-        echo 'Pipeline failed'
-    }
+    post {
+        success {
+            echo 'Pipeline completed successfully'
+        }
 
-    unstable {
-        echo 'Pipeline is unstable'
-    }
+        failure {
+            echo 'Pipeline failed'
+        }
 
-    always {
-        echo 'Pipeline execution finished'
+        unstable {
+            echo 'Pipeline is unstable'
+        }
+
+        always {
+            echo 'Pipeline execution finished'
+        }
     }
-}
 }
