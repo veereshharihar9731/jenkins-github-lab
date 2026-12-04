@@ -110,6 +110,8 @@ pipeline {
         }
     }
 }
+        }
+    }
         stage('Report') {
             agent { label 'Linux-Agent' }
             steps {
