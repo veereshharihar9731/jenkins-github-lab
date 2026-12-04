@@ -117,6 +117,18 @@ pipeline {
                 echo 'Build report archived successfully'
             }
         }
+                stage('Deploy') {
+            agent { label 'Linux-Agent' }
+
+            steps {
+                sh '''
+                    mkdir -p /home/jenkins/deployments/demo-app
+                    cp index.html /home/jenkins/deployments/demo-app/
+                    echo "Application deployed successfully"
+                    cat /home/jenkins/deployments/demo-app/index.html
+                '''
+            }
+        }
     }
 
     post {
