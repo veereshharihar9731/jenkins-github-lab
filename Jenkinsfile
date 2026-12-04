@@ -84,6 +84,7 @@ pipeline {
                             echo "Application build successful" > reports/build-report.txt
                             sleep 10
                         '''
+                        stash name: 'application-files', includes: 'index.html'
                         echo 'Build completed successfully'
                     }
                 }
@@ -96,13 +97,17 @@ pipeline {
                     }
 
                     steps {
-                        catchError(
-                            buildResult: 'UNSTABLE',
-                            stageResult: 'FAILURE'
-                        ) {
-                            echo 'Running tests on new-one'
-                            sh 'exit 1'
-                        }
+    unstash 'application-files'
+
+    sh '''
+        echo "Checking transferred application"
+        ls -l index.html
+        cat index.html
+        test -f index.html
+    '''
+
+    echo 'Application transfer and verification successful'
+}
 
                         echo 'Pipeline continued after test failure'
                     }
@@ -113,7 +118,7 @@ pipeline {
         stage('Report') {
             agent { label 'Linux-Agent' }
             steps {
-                archiveArtifacts artifacts: 'reports/build-report.txt'
+                archiveArtifacts artifacts: 'reports/build-report.txt,index.html'
                 echo 'Build report archived successfully'
             }
         }
