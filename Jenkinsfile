@@ -107,6 +107,7 @@ pipeline {
         '''
 
         echo 'Application transfer and verification successful'
+        }
     }
 }
         stage('Report') {
