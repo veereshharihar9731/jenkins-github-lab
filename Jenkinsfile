@@ -23,6 +23,7 @@ pipeline {
     }
 
     stages {
+
         stage('Environment Decision') {
             agent { label 'Linux-Agent' }
             steps {
@@ -72,37 +73,45 @@ pipeline {
 
         stage('Parallel Execution') {
             parallel {
+
                 stage('Build on Linux-Agent') {
                     agent { label 'Linux-Agent' }
                     steps {
                         echo 'Building application on Linux-Agent'
+
                         sh '''
                             test -f index.html
                             mkdir -p reports
                             echo "Application build successful" > reports/build-report.txt
                             sleep 10
                         '''
+
                         stash name: 'application-files', includes: 'index.html'
+
                         echo 'Build completed successfully'
                     }
                 }
+            }
+        }
 
-                stage('Test on new-one') {
-                    agent { label 'new-one' }
-                    options {
-                        timeout(time: 1, unit: 'MINUTES')
-                    }
-                    steps {
-                        unstash 'application-files'
-                        sh '''
-                            echo "Checking transferred application"
-                            ls -l index.html
-                            cat index.html
-                            test -f index.html
-                        '''
-                        echo 'Application transfer and verification successful'
-                    }
-                }
+        stage('Test on new-one') {
+            agent { label 'new-one' }
+
+            options {
+                timeout(time: 1, unit: 'MINUTES')
+            }
+
+            steps {
+                unstash 'application-files'
+
+                sh '''
+                    echo "Checking transferred application"
+                    ls -l index.html
+                    cat index.html
+                    test -f index.html
+                '''
+
+                echo 'Application transfer and verification successful'
             }
         }
 
@@ -131,12 +140,15 @@ pipeline {
         success {
             echo 'Pipeline completed successfully'
         }
+
         failure {
             echo 'Pipeline failed'
         }
+
         unstable {
             echo 'Pipeline is unstable'
         }
+
         always {
             echo 'Pipeline execution finished'
         }
