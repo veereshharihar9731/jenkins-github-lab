@@ -90,31 +90,25 @@ pipeline {
                 }
 
                 stage('Test on new-one') {
-                    agent { label 'new-one' }
+    agent { label 'new-one' }
 
-                    options {
-                        timeout(time: 1, unit: 'MINUTES')
-                    }
+    options {
+        timeout(time: 1, unit: 'MINUTES')
+    }
 
-                    steps {
-    unstash 'application-files'
+    steps {
+        unstash 'application-files'
 
-    sh '''
-        echo "Checking transferred application"
-        ls -l index.html
-        cat index.html
-        test -f index.html
-    '''
+        sh '''
+            echo "Checking transferred application"
+            ls -l index.html
+            cat index.html
+            test -f index.html
+        '''
 
-    echo 'Application transfer and verification successful'
+        echo 'Application transfer and verification successful'
+    }
 }
-
-                        echo 'Pipeline continued after test failure'
-                    }
-                }
-            }
-        }
-
         stage('Report') {
             agent { label 'Linux-Agent' }
             steps {
